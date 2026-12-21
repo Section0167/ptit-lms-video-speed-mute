@@ -307,6 +307,23 @@
     return Math.min(target, Math.max(cur, cur < 10 ? 12.0 : target));
   }
 
+  function compareSemver(a, b) {
+    const parseParts = (v) =>
+      String(v || '')
+        .trim()
+        .replace(/^v/i, '')
+        .split('.')
+        .map((n) => parseInt(n, 10) || 0);
+    const pa = parseParts(a);
+    const pb = parseParts(b);
+    const len = Math.max(pa.length, pb.length, 3);
+    for (let i = 0; i < len; i += 1) {
+      const diff = (pa[i] || 0) - (pb[i] || 0);
+      if (diff !== 0) return diff > 0 ? 1 : -1;
+    }
+    return 0;
+  }
+
   const api = Object.freeze({
     MIN_RATE,
     MAX_RATE,
@@ -326,6 +343,7 @@
     parseQualityHeight,
     pickLowestQualityIndex,
     computeAdaptiveRate,
+    compareSemver,
   });
 
   global.LmsSpeedShared = api;

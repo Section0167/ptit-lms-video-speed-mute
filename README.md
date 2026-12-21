@@ -43,7 +43,7 @@ Extension trình duyệt **Manifest V3** (tương thích Chrome, Edge, Brave, Th
 ```text
 ptit-lms-video-speed-mute/
 ├── extension/                  # Thư mục nạp trực tiếp vào trình duyệt (Load unpacked)
-│   ├── manifest.json           # Cấu hình Manifest V3 (v1.0.0)
+│   ├── manifest.json           # Cấu hình Manifest V3 (v1.1.0)
 │   ├── shared.js               # Hằng số, cấu hình mặc định, phân loại bài học, anti-stutter & quality picker
 │   ├── background.js           # Service Worker quản lý storage, tab mute và điều phối thông điệp
 │   ├── content.js              # Content script chạy ở mọi frame: điều khiển player, HUD, chain runner, PDF/slide scroll
@@ -63,7 +63,7 @@ ptit-lms-video-speed-mute/
 ## Cài đặt (Load Unpacked)
 
 ### Cách 1: Tải bản đóng gói sẵn từ mục Releases
-1. Vào mục **Releases** của repo, tải tệp **`PTIT-LMS-Video-Speed-Mute-v1.0.0.zip`** và giải nén ra một thư mục cố định (không xóa sau khi cài).
+1. Vào mục **Releases** của repo, tải tệp **`PTIT-LMS-Video-Speed-Mute-v1.1.0.zip`** và giải nén ra một thư mục cố định (không xóa sau khi cài).
 2. Mở trình duyệt Chromium (Chrome, Edge, Brave, Thorium) và truy cập `chrome://extensions`.
 3. Bật công tắc **Developer mode** (Chế độ dành cho nhà phát triển) ở góc trên bên phải.
 4. Nhấn **Load unpacked** (Tải tiện ích đã giải nén) và chọn thư mục **`PTIT-LMS-Video-Speed-Mute`** vừa giải nén.
@@ -108,6 +108,7 @@ Khi mở Popup trên tab đang học, giao diện hiển thị:
 4. **Nút thao tác nhanh:**
    - **Áp dụng ngay (Quét iframe):** ép đồng bộ lại toàn bộ frame ngay lập tức.
    - **Bật / Tắt cho `<tên miền>`:** thêm hoặc gỡ tên miền hiện tại khỏi danh sách cho phép.
+   - **Kiểm tra cập nhật:** đối chiếu phiên bản hiện tại với bản phát hành mới nhất trên GitHub Releases (`Section0167/ptit-lms-video-speed-mute`) và mở liên kết tải trực tiếp gói ZIP mới khi có bản cập nhật.
 
 ### Phím tắt nhanh
 

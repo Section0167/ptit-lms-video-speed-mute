@@ -31,6 +31,12 @@
   const showHudToggle = document.getElementById('showHudToggle');
   const applyButton = document.getElementById('applyButton');
   const toggleHostButton = document.getElementById('toggleHostButton');
+  const checkUpdateButton = document.getElementById('checkUpdateButton');
+  const updateStatusEl = document.getElementById('updateStatus');
+
+  const REPO_URL = 'https://github.com/Section0167/ptit-lms-video-speed-mute';
+  const RELEASE_API = 'https://api.github.com/repos/Section0167/ptit-lms-video-speed-mute/releases/latest';
+  const RELEASES_PAGE = REPO_URL + '/releases/latest';
 
   let state = null;
   let refreshTimer = null;
@@ -257,6 +263,68 @@
         await refreshState();
       }
     });
+
+    if (checkUpdateButton && updateStatusEl) {
+      const currentVer = chrome.runtime.getManifest().version || '1.1.0';
+      updateStatusEl.textContent = `v${currentVer} · GitHub`;
+
+      const makeLink = (href, label) => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = label;
+        return a;
+      };
+
+      checkUpdateButton.addEventListener('click', async () => {
+        checkUpdateButton.disabled = true;
+        updateStatusEl.classList.remove('has-update');
+        updateStatusEl.textContent = 'Đang kiểm tra…';
+        try {
+          const resp = await fetch(RELEASE_API, {
+            headers: { Accept: 'application/vnd.github+json' },
+            cache: 'no-store',
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const latest = String(data.tag_name || '').replace(/^v/i, '');
+          if (!latest) throw new Error('Thiếu tag');
+          const htmlUrl =
+            typeof data.html_url === 'string' && data.html_url.startsWith(REPO_URL + '/')
+              ? data.html_url
+              : RELEASES_PAGE;
+          const zipAsset = Array.isArray(data.assets)
+            ? data.assets.find(
+                (a) =>
+                  typeof a?.name === 'string' &&
+                  a.name.endsWith('.zip') &&
+                  typeof a.browser_download_url === 'string' &&
+                  a.browser_download_url.startsWith(REPO_URL + '/')
+              )
+            : null;
+          const cmp = S && typeof S.compareSemver === 'function' ? S.compareSemver(latest, currentVer) : 0;
+          updateStatusEl.replaceChildren();
+          if (cmp > 0) {
+            updateStatusEl.classList.add('has-update');
+            updateStatusEl.append(`Có v${latest} · `);
+            if (zipAsset) {
+              updateStatusEl.append(makeLink(zipAsset.browser_download_url, 'Tải ZIP'), ' · ');
+            }
+            updateStatusEl.append(makeLink(htmlUrl, 'Release'));
+          } else {
+            updateStatusEl.append(`Mới nhất (v${currentVer}) · `, makeLink(htmlUrl, 'GitHub'));
+          }
+        } catch (err) {
+          updateStatusEl.replaceChildren(
+            `Lỗi kiểm tra (${err?.message || 'mạng'}) · `,
+            makeLink(RELEASES_PAGE, 'Mở GitHub')
+          );
+        } finally {
+          checkUpdateButton.disabled = false;
+        }
+      });
+    }
   }
 
   bindEvents();
