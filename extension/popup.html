@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PTIT LMS Speed &amp; Mute</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1 class="title">PTIT LMS Speed &amp; Mute</h1>
+      <div class="status-row">
+        <span id="statusBadge" class="status-badge">Đang tải...</span>
+        <span id="hostnameDisplay" class="hostname-text">—</span>
+      </div>
+    </header>
+
+    <section class="telemetry-strip" aria-label="Thông số trực tiếp">
+      <div class="telemetry-box">
+        <span class="telemetry-label">Video tìm thấy</span>
+        <span id="videoCount" class="telemetry-value tabular-nums">0</span>
+      </div>
+      <div class="telemetry-box">
+        <span class="telemetry-label">Tốc độ · Chất lượng</span>
+        <span id="effectiveRate" class="telemetry-value tabular-nums">—</span>
+      </div>
+      <div class="telemetry-box">
+        <span class="telemetry-label">Âm thanh</span>
+        <span id="audioStatus" class="telemetry-value">—</span>
+      </div>
+    </section>
+
+    <section class="chain-card" aria-label="Chạy chuỗi tự động">
+      <button type="button" id="chainButton" class="btn-chain">
+        ▶ Chạy chuỗi Video + Slide (16x · 0 tiếng)
+      </button>
+      <p id="chainStatusText" class="chain-status" hidden></p>
+    </section>
+
+    <label class="master-switch" for="masterToggle">
+      <span class="switch-text">Bật tua nhanh &amp; tắt tiếng</span>
+      <input type="checkbox" id="masterToggle" class="toggle-switch" aria-label="Bật tua nhanh và tắt tiếng">
+    </label>
+
+    <section class="speed-section" id="speedSection" aria-disabled="false">
+      <div class="speed-readout">
+        <span class="speed-label">Tốc độ mục tiêu</span>
+        <span id="currentSpeed" class="speed-value tabular-nums">16.00x</span>
+      </div>
+      <div class="presets" role="group" aria-label="Mức tốc độ nhanh">
+        <button type="button" class="preset-btn" data-rate="1">1x</button>
+        <button type="button" class="preset-btn" data-rate="2">2x</button>
+        <button type="button" class="preset-btn" data-rate="4">4x</button>
+        <button type="button" class="preset-btn" data-rate="8">8x</button>
+        <button type="button" class="preset-btn" data-rate="12">12x</button>
+        <button type="button" class="preset-btn" data-rate="16">16x Max</button>
+      </div>
+      <div class="slider-container">
+        <input type="range" id="speedSlider" class="speed-slider" min="0.25" max="16" step="0.25" value="16" aria-label="Thanh trượt tốc độ phát">
+        <span id="sliderValue" class="slider-readout tabular-nums">16.00x</span>
+      </div>
+    </section>
+
+    <section class="toggles-section" id="togglesSection" aria-disabled="false">
+      <label class="toggle-item" for="autoNextToggle">
+        <span class="toggle-label">Tự chuyển bài tiếp (dừng ở quiz)</span>
+        <input type="checkbox" id="autoNextToggle" class="toggle-switch" aria-label="Tự chuyển bài tiếp theo">
+      </label>
+
+      <label class="toggle-item" for="autoSlidesToggle">
+        <span class="toggle-label">Tự lướt slide/tài liệu giữa các video</span>
+        <input type="checkbox" id="autoSlidesToggle" class="toggle-switch" aria-label="Tự lướt slide và tài liệu">
+      </label>
+
+      <label class="toggle-item" for="lowestQualityToggle">
+        <span class="toggle-label">Giảm chất lượng thấp nhất (tải nhanh hơn)</span>
+        <input type="checkbox" id="lowestQualityToggle" class="toggle-switch" aria-label="Giảm chất lượng video xuống thấp nhất">
+      </label>
+
+      <label class="toggle-item" for="antiStutterToggle">
+        <span class="toggle-label">Chống ngắt quãng (tự chỉnh tốc độ theo đệm)</span>
+        <input type="checkbox" id="antiStutterToggle" class="toggle-switch" aria-label="Chống ngắt quãng khi tua nhanh">
+      </label>
+
+      <label class="toggle-item" for="muteVideoToggle">
+        <span class="toggle-label">Tắt tiếng Video (muted = true)</span>
+        <input type="checkbox" id="muteVideoToggle" class="toggle-switch" aria-label="Tắt tiếng Video">
+      </label>
+
+      <label class="toggle-item" for="muteTabToggle">
+        <span class="toggle-label">Tắt tiếng cả Tab (chống lọt tiếng)</span>
+        <input type="checkbox" id="muteTabToggle" class="toggle-switch" aria-label="Tắt tiếng cả Tab">
+      </label>
+
+      <label class="toggle-item" for="lockSettingsToggle">
+        <span class="toggle-label">Khóa tốc độ (chống player reset 1x)</span>
+        <input type="checkbox" id="lockSettingsToggle" class="toggle-switch" aria-label="Khóa tốc độ">
+      </label>
+
+      <label class="toggle-item" for="autoPlayToggle">
+        <span class="toggle-label">Tự phát khi chuyển bài mới</span>
+        <input type="checkbox" id="autoPlayToggle" class="toggle-switch" aria-label="Tự phát khi chuyển bài mới">
+      </label>
+
+      <label class="toggle-item" for="showHudToggle">
+        <span class="toggle-label">Hiện thanh điều khiển nổi (HUD)</span>
+        <input type="checkbox" id="showHudToggle" class="toggle-switch" aria-label="Hiện thanh điều khiển nổi">
+      </label>
+    </section>
+
+    <section class="actions-section">
+      <button type="button" id="applyButton" class="btn-primary">
+        Áp dụng ngay (Quét iframe)
+      </button>
+      <button type="button" id="toggleHostButton" class="btn-secondary" disabled>
+        Đang kiểm tra trang...
+      </button>
+    </section>
+
+    <footer class="footer">
+      <p>Trần Chromium 16.0x · Alt+Shift+0 (16x) · Alt+Shift+M (Mute) · Alt+Shift+N (Chuỗi).</p>
+    </footer>
+  </div>
+
+  <script src="shared.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
